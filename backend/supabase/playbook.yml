@@ -1,0 +1,127 @@
+---
+- name: Supabase lifecycle
+  hosts: "{{ target | default('local') }}"
+  become: false
+
+  vars:
+    ns: "{{ k8s_namespace | default('supabase') }}"
+    helm_release_name: supabase
+    helm_chart: supabase
+    helm_repo: https://supabase-community.github.io/supabase-kubernetes
+    default_tail: 50
+    helm_values: "{{ lookup('file', helm_values_file) | from_yaml if helm_values_file is defined else {} }}"
+
+  tasks:
+    # Up
+    - name: Deploy or update Supabase
+      tags: [up]
+      kubernetes.core.helm:
+        name: "{{ helm_release_name }}"
+        chart_ref: "{{ helm_chart }}"
+        chart_repo_url: "{{ helm_repo }}"
+        release_namespace: "{{ ns }}"
+        values: "{{ helm_values }}"
+        create_namespace: true
+        wait: true
+        state: present
+
+    # Check
+    - name: Check health status
+      tags: [check]
+      kubernetes.core.k8s_info:
+        kind: Pod
+        namespace: "{{ ns }}"
+      register: pod_info
+
+    - name: Display pod status per pod
+      tags: [check]
+      ansible.builtin.debug:
+        msg: |
+          Pods in namespace "{{ ns }}":
+          {% for pod in pod_info.resources %}
+          - {{ pod.metadata.name }}: {{ pod.status.phase }}
+          {% endfor %}
+
+    # Restart
+    - name: Force rolling restart of deployments
+      tags: [restart]
+      kubernetes.core.k8s:
+        state: patched
+        kind: Deployment
+        namespace: "{{ ns }}"
+        label_selectors:
+          - "app.kubernetes.io/instance={{ helm_release_name }}"
+        definition:
+          spec:
+            template:
+              metadata:
+                annotations:
+                  kubectl.kubernetes.io/restartedAt: "{{ ansible_date_time.iso8601 }}"
+
+    # Logs
+    - name: Show last logs
+      tags: [logs]
+      ansible.builtin.shell: >
+        kubectl logs -n {{ ns }}
+        {% if pod is defined and pod != "" %}
+        {{ pod }}
+        {% else %}
+        -l app.kubernetes.io/instance={{ helm_release_name }} --prefix
+        {% endif %}
+        --tail={{ tail | default(default_tail) }}
+      register: logs_output
+      changed_when: false
+
+    - name: Show logs output
+      tags: [logs]
+      ansible.builtin.debug:
+        var: logs_output.stdout_lines
+
+    # Down
+    - name: Stop all Supabase services (Down)
+      tags: [down]
+      kubernetes.core.k8s:
+        state: patched
+        kind: "{{ item.kind }}"
+        namespace: "{{ ns }}"
+        label_selectors:
+          - "app.kubernetes.io/instance={{ helm_release_name }}"
+        definition:
+          spec:
+            replicas: 0
+      loop:
+        - { kind: Deployment }
+        - { kind: StatefulSet }
+
+    # Destroy
+    - name: Confirm destructive action
+      tags: [destroy]
+      ansible.builtin.pause:
+        prompt: |
+          ⚠️ WARNING ⚠️
+          This will DELETE ALL Supabase data.
+          Type 'DESTROY' to continue:
+      register: destroy_confirm
+
+    - name: Abort if destroy not confirmed
+      tags: [destroy]
+      ansible.builtin.fail:
+        msg: "Destroy aborted."
+      when: destroy_confirm.user_input != 'DESTROY'
+
+    - name: Uninstall Helm Release (Destroy)
+      tags: [destroy]
+      kubernetes.core.helm:
+        name: "{{ helm_release_name }}"
+        release_namespace: "{{ ns }}"
+        state: absent
+        wait: true
+
+    - name: Wipe all persistent data (Destroy)
+      tags: [destroy]
+      kubernetes.core.k8s:
+        kind: PersistentVolumeClaim
+        namespace: "{{ ns }}"
+        state: absent
+        label_selectors:
+          - "app.kubernetes.io/instance={{ helm_release_name }}"

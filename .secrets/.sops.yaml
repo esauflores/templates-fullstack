@@ -1,0 +1,21 @@
+creation_rules:
+  - path_regex: ^dev/backend/supabase\.values\.yml$
+    unencrypted_regex: '^(hostname|ingress|resources|replicas|persistence|enabled|image|analytics)$'
+    age: age1utgwpem57xjtkkp5wdrjfd7hx8hmwerdqgwm0rly8zejrcvznatqpxu4vm
+  - path_regex: ^dev/backend/.*
+    age: age1utgwpem57xjtkkp5wdrjfd7hx8hmwerdqgwm0rly8zejrcvznatqpxu4vm
+  - path_regex: ^prod/backend/supabase\.values\.yml$
+    unencrypted_regex: '^(resources|replicas|persistence|enabled|image|analytics)$'
+    age: age1ym8524szxe3wvfxulvpt342c6ah6x3pstjaldffhrptrdkkd2pkswv86r9
+  - path_regex: ^prod/backend/.*
+    age: age1ym8524szxe3wvfxulvpt342c6ah6x3pstjaldffhrptrdkkd2pkswv86r9
+  - path_regex: ^dev/frontend/app\.env$
+    unencrypted_regex: '^(VITE_SUPABASE_URL|VITE_SUPABASE_ANON_KEY)$'
+    age: age145scaqgxker94mw2c9qnyr2ef40pza5ws3m07gmkj6txm6vz9paqz7jr6j
+  - path_regex: ^dev/frontend/.*
+    age: age145scaqgxker94mw2c9qnyr2ef40pza5ws3m07gmkj6txm6vz9paqz7jr6j
+  - path_regex: ^prod/frontend/app\.env$
+    unencrypted_regex: '^(VITE_SUPABASE_URL|VITE_SUPABASE_ANON_KEY)$'
+    age: age1qvt7ftw2qynjkru3s4zqvszevlxj0rh6gty0jpn926dhgzc883ds5r7hr8
+  - path_regex: ^prod/frontend/.*
+    age: age1qvt7ftw2qynjkru3s4zqvszevlxj0rh6gty0jpn926dhgzc883ds5r7hr8

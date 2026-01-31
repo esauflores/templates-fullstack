@@ -1,0 +1,45 @@
+version: "3"
+
+vars:
+  SECRETS_DIR: '{{.ROOT_DIR}}/.secrets'
+  ENV: '{{.ENV | default "dev"}}'
+  ENV_FILE: '{{.SECRETS_DIR}}/{{.ENV}}/frontend/app.env'
+
+tasks:
+  dev:
+    desc: Start development server,
+    dotenv:
+      - '{{.ENV_FILE}}'
+    cmds:
+      - bun run dev
+
+  dev:desktop:
+    desc: Start Tauri desktop development
+    dotenv:
+      - '{{.ENV_FILE}}'
+    cmds:
+      - bun run tauri dev
+
+  build:
+    desc: Build for web
+    dotenv:
+      - '{{.ENV_FILE}}'
+    cmds:
+      - bun run build
+
+  build:desktop:
+    desc: Build Tauri desktop app
+    dotenv:
+      - '{{.ENV_FILE}}'
+    cmds:
+      - bun run tauri build
+
+  install:
+    desc: Install dependencies
+    cmds:
+      - bun install
+
+  tauri:
+    desc: Run tauri CLI commands
+    cmds:
+      - bun run tauri {{.CLI_ARGS}}

@@ -1,0 +1,26 @@
+version: "3"
+
+vars:
+  C_INFO:  '\033[34m'
+  C_OK:    '\033[32m'
+  C_WARN:  '\033[33m'
+  C_ERROR: '\033[31m'
+  NC:      '\033[0m'
+
+  HELPERS: |
+    ts()   { date +'%H:%M:%S'; }
+    info() { echo -e "{{.C_INFO}}[$(ts)] INFO: $1{{.NC}}"; }
+    ok()   { echo -e "{{.C_OK}}[$(ts)] SUCCESS: $1{{.NC}}"; }
+    warn() { echo -e "{{.C_WARN}}[$(ts)] WARN: $1{{.NC}}"; }
+    error() { echo -e "{{.C_ERROR}}[$(ts)] ERROR: $1{{.NC}}"; exit 1; }
+
+    sops_detect_type() {
+      local file=$1
+      case "$file" in
+        *.env)        echo "dotenv" ;;
+        *.yml|*.yaml) echo "yaml"   ;;
+        *.json)       echo "json"   ;;
+        *.ini)        echo "ini"    ;;
+        *)            echo "unknown" ;;
+      esac
+    }

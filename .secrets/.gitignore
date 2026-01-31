@@ -1,0 +1,10 @@
+*
+!*/
+
+!*.enc
+!*.example
+
+!.sops.yaml
+!sops_op.yml
+
+!.gitignore

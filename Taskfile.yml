@@ -1,0 +1,46 @@
+set: [errexit, nounset, pipefail]
+
+version: "3"
+
+dotenv:
+  - .env.prod
+
+vars:
+  SECRETS_DIR: '{{.ROOT_DIR}}/.secrets'
+  BACKEND_DIR: '{{.ROOT_DIR}}/backend'
+  FRONTEND_DIR: '{{.ROOT_DIR}}/frontend'
+
+includes:
+  helpers:
+    taskfile: ./helpers.yml
+    internal: true
+
+  secrets:
+    taskfile: ./.secrets/sops_op.yml
+    dir: ./.secrets
+    vars:
+      VAULT: '{{.PROJECT_NAME}}'
+      LAYER: '{{.LAYER | default "backend"}}'
+      KEY_NAME: '{{.ENV}}-{{.LAYER}}-age-key'
+      KEY_REF: 'op://{{.VAULT}}/{{.KEY_NAME}}/notes'
+      TARGET_DIR: '{{.ENV}}/{{.LAYER}}'
+  
+  backend:
+    taskfile: ./backend/Taskfile.yml
+    dir: ./backend
+    vars:
+      SECRETS_DIR: '{{.SECRETS_DIR}}'
+
+  frontend:
+    taskfile: ./frontend/Taskfile.yml
+    dir: ./frontend
+    vars:
+      SECRETS_DIR: '{{.SECRETS_DIR}}'
+      ENV: '{{.ENV}}'
+
+tasks:
+  default:
+    desc: List all available tasks
+    cmds: 
+      - task --list
+    silent: true

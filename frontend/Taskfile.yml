@@ -1,0 +1,13 @@
+version: "3"
+
+vars:
+  SECRETS_DIR: '{{.ROOT_DIR}}/.secrets'
+  ENV: '{{.ENV | default "dev"}}'
+
+includes:
+  app:
+    taskfile: ./app/Taskfile.yml
+    dir: ./app
+    vars:
+      SECRETS_DIR: '{{.SECRETS_DIR}}'
+      ENV: '{{.ENV}}'

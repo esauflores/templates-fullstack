@@ -1,0 +1,12 @@
+version: "3"
+
+vars:
+  SECRETS_DIR: '{{.ROOT_DIR}}/.secrets'
+
+includes:
+  supabase:
+    taskfile: ./supabase/Taskfile.yml
+    dir : ./supabase
+    vars:
+      SECRETS_DIR: '{{.SECRETS_DIR}}'
+      LAYER: 'backend'

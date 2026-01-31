@@ -1,0 +1,161 @@
+version: "3"
+
+vars:
+  PROJECT_NAME: '{{.PROJECT_NAME | default "PROJECT-NAME"}}'
+  ENV: '{{.ENV | default "dev"}}'
+  LAYER: '{{.LAYER | default "backend"}}'
+  VAULT: '{{.PROJECT_NAME}}'
+  KEY_NAME: "{{.ENV}}-{{.LAYER}}-age-key"
+  KEY_REF: "op://{{.VAULT}}/{{.KEY_NAME}}/notes"
+  TARGET_DIR: "{{.ENV}}/{{.LAYER}}"
+
+tasks:
+  generate-key:
+    desc: "Generate a new age key for {{.ENV}} [{{.LAYER}}] and store it in 1Password"
+    summary: |
+      Generate a new age key for {{.ENV}} [{{.LAYER}}] and store it in 1Password
+      Usage:
+        task generate-key ENV=prod LAYER=frontend
+    silent: true
+    cmds:
+      - |
+        {{.HELPERS}}
+
+        if ! op vault get "{{.VAULT}}" &> /dev/null; then
+          warn "Vault '{{.VAULT}}' does not exist. Creating..."
+          op vault create "{{.VAULT}}" &> /dev/null
+        fi
+
+        if [[ ! -d "{{.TARGET_DIR}}" ]]; then
+          warn "Target directory '{{.TARGET_DIR}}' does not exist. Creating..."
+          mkdir -p "{{.TARGET_DIR}}"
+        fi
+
+        if op item get "{{.KEY_NAME}}" --vault "{{.VAULT}}" &> /dev/null; then
+          error "Key '{{.KEY_NAME}}' already exists in vault '{{.VAULT}}'"
+          exit 1
+        fi
+
+        info "Generating age key for [{{.ENV}}] {{.LAYER}}..."
+        NEW_KEY=$(age-keygen)
+        export PUBLIC_KEY=$(echo "$NEW_KEY" | awk '/public key/ {print $NF}')
+
+        op item create --category "Secure Note" --title "{{.KEY_NAME}}" \
+          --vault "{{.VAULT}}" "notes=$NEW_KEY" &> /dev/null
+
+        ok "Key stored. Public Key: {{.C_WARN}}$PUBLIC_KEY{{.NC}}"
+
+      - task: encrypt-secrets
+
+  load-public-key:
+    desc: "Load the public age key for {{.ENV}} [{{.LAYER}}] from 1Password into .sops.yaml"
+    internal: true
+    silent: true
+    cmds:
+      - |
+        {{.HELPERS}}
+
+        RAW_KEY=$(op read "{{.KEY_REF}}")
+        export PUBLIC_KEY=$(echo "$RAW_KEY" | awk '/public key/ {print $NF}')
+
+        if [ ! -f .sops.yaml ]; then echo "creation_rules: []" > .sops.yaml; fi
+
+        export PATH_PATTERN="^{{.ENV}}/{{.LAYER}}/.*"
+
+        if yq -e ".creation_rules[] | select(.path_regex == env(PATH_PATTERN))" .sops.yaml &> /dev/null; then
+          info "Updating age key for $PATH_PATTERN ..."
+          yq -i '(.creation_rules[] | select(.path_regex == env(PATH_PATTERN))).age = env(PUBLIC_KEY)' .sops.yaml
+        else
+          info "Adding new rule for $PATH_PATTERN ..."
+          yq -i '.creation_rules += [{"path_regex": env(PATH_PATTERN), "age": env(PUBLIC_KEY)}]' .sops.yaml
+        fi
+
+  rotate-key:
+    desc: "Rotate the age key for {{.ENV}} [{{.LAYER}}] and re-encrypt all files"
+    summary: |
+      Rotate the age key for {{.ENV}} [{{.LAYER}}] and re-encrypt all files
+      Usage:
+        task rotate-key ENV=prod LAYER=frontend
+    prompt: "This will rotate the age key for '{{.ENV}}/{{.LAYER}}'. Are you sure? (y/n)"
+    silent: true
+    cmds:
+      - |
+        {{.HELPERS}}
+
+        NEW_KEY=$(age-keygen)        
+        export PUBLIC_KEY=$(echo "$NEW_KEY" | awk '/public key/ {print $NF}')
+        export PATH_PREFIX="^{{.ENV}}/{{.LAYER}}/"
+
+        info "Updating .sops.yaml..."
+        yq -i '(.creation_rules[] | select(.path_regex | test(env(PATH_PREFIX)))).age = env(PUBLIC_KEY)' .sops.yaml
+
+        info "Re-encrypting files..."
+        OLD_KEY=$(op read "{{.KEY_REF}}")
+
+        for FILE in {{.TARGET_DIR}}/*.enc; do
+          [ -e "$FILE" ] || continue
+          SOPS_AGE_KEY="$OLD_KEY" sops rotate -i "$FILE"
+        done
+
+        op item edit "{{.KEY_NAME}}" --vault "{{.VAULT}}" "notes=$NEW_KEY" &> /dev/null
+        ok "Rotation complete."
+
+  encrypt-secrets:
+    desc: 'Encrypt all non-*.enc files in {{.TARGET_DIR}}'
+    summary: |
+      Encrypt all non-*.enc files in {{.TARGET_DIR}}
+      Usage:
+        task encrypt-secrets ENV=prod LAYER=frontend
+    silent: true
+    deps: [load-public-key]
+    cmds:
+      - |
+        {{.HELPERS}}
+
+        find "{{.TARGET_DIR}}" -type f ! -name "*.enc" | while read -r FILE; do
+          TYPE=$(sops_detect_type "$FILE")
+
+          if [[ $TYPE == "unknown" ]]; then
+            warn "Unknown file type for '$FILE'. Skipping..."
+            continue
+          fi
+
+          sops --encrypt --indent 2 \
+            --input-type "$TYPE" --output-type "$TYPE" \
+            --output "$FILE.enc" "$FILE"
+          
+          info "Encrypted '$FILE' to '$FILE.enc'"
+        done
+
+        ok "Encryption check complete for {{.TARGET_DIR}}"
+        
+  decrypt-secrets:
+    desc: "Decrypt all *.enc files in {{.TARGET_DIR}}"
+    summary: |
+      Decrypt all *.enc files in {{.TARGET_DIR}}
+      Usage:
+        task decrypt-secrets ENV=prod LAYER=frontend
+    silent: true
+    cmds:
+      - |
+        {{.HELPERS}}
+        
+        export KEY=$(op read "{{.KEY_REF}}")
+
+        find "{{.TARGET_DIR}}" -type f -name "*.enc" | while read -r ENC_FILE; do
+          TARGET="${ENC_FILE%.enc}"
+          TYPE=$(sops_detect_type "$TARGET")
+          
+          if [[ $TYPE == "unknown" ]]; then
+            warn "Unknown file type for '$ENC_FILE'. Skipping..."
+            continue
+          fi
+
+          SOPS_AGE_KEY="$KEY" sops --decrypt --indent 2 \
+           --input-type "$TYPE" --output-type "$TYPE" \
+           --output "$TARGET" "$ENC_FILE"
+
+          info "Decrypted '$ENC_FILE' to '$TARGET'"
+        done
+        
+        ok "Decryption complete for {{.TARGET_DIR}}"

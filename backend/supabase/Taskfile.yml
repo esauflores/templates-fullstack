@@ -1,0 +1,53 @@
+version: "3"
+
+vars:
+  ENV: '{{.ENV | default "dev"}}'
+  LAYER: '{{.LAYER | default "backend"}}'
+  TARGET_HOST: '{{.TARGET_HOST | default "local"}}'
+  # SECRETS_DIR: '{{.SECRETS_DIR | default ".secrets"}}'
+  INVENTORY_FILE: "{{.SECRETS_DIR}}/{{.ENV}}/{{.LAYER}}/inventory.yml"
+  VALUES_FILE: "{{.SECRETS_DIR}}/{{.ENV}}/{{.LAYER}}/supabase.values.yml"
+  K8S_NAMESPACE:
+    sh: echo "{{.PROJECT_NAME}}-{{.LAYER}}-{{.ENV}}" | tr '[:upper:]' '[:lower:]'
+
+  EXTRA_VARS: >-
+    helm_values_file={{.VALUES_FILE}}
+    target={{.TARGET_HOST}}
+    k8s_namespace={{.K8S_NAMESPACE}}
+
+env:
+  ANSIBLE_CALLBACK_RESULT_FORMAT: yaml
+
+tasks:
+  up:
+    desc: Install or upgrade Supabase
+    cmds:
+      - ansible-playbook playbook.yml -i {{.INVENTORY_FILE}} --extra-vars "{{.EXTRA_VARS}}" --tags up
+
+  down:
+    desc: Uninstall Supabase (databases will be preserved)
+    cmds:
+      - ansible-playbook playbook.yml -i {{.INVENTORY_FILE}} --extra-vars "{{.EXTRA_VARS}}" --tags down
+
+  restart:
+    desc: Restart Supabase services
+    cmds:
+      - ansible-playbook playbook.yml -i {{.INVENTORY_FILE}} --extra-vars "{{.EXTRA_VARS}}" --tags restart
+
+  destroy:
+    desc: Permanently wipe Supabase and all data.
+    prompt: WARNING! This wipes all databases. Continue?
+    cmds:
+      - ansible-playbook playbook.yml -i {{.INVENTORY_FILE}} --extra-vars "{{.EXTRA_VARS}}" --tags destroy
+
+  check:
+    desc: Check Supabase pods status
+    cmds:
+      - ansible-playbook playbook.yml -i {{.INVENTORY_FILE}} --extra-vars "{{.EXTRA_VARS}}" --tags check
+
+  logs:
+    desc: Show last logs
+    vars:
+      POD: '{{.POD | default ""}}'
+    cmds:
+      - ansible-playbook playbook.yml -i {{.INVENTORY_FILE}} --extra-vars "{{.EXTRA_VARS}} pod={{.POD}}" --tags logs

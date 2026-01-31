@@ -1,0 +1,21 @@
+all:
+  children:
+    local:
+      hosts:
+        localhost:
+          ansible_connection: ENC[AES256_GCM,data:EMbvUXk=,iv:xobycfrR8Jv+A6VDi0VGM6Sczv5A958Kq2/Ena22YQ0=,tag:wflFwe6k0G8YyImjy7LAxA==,type:str]
+sops:
+  age:
+    - recipient: age1utgwpem57xjtkkp5wdrjfd7hx8hmwerdqgwm0rly8zejrcvznatqpxu4vm
+      enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKSEk2eEdvdk1hUHR2R1Vp
+        Z1F5R3l5MFZtNmVXbHFFRkhwY053OUwrZTJFCk5TRXZsbVhwOXdWRWNpTTJvUlhk
+        bEo0OFFhbXV6YjVXc1JXbkFTT05sOGMKLS0tIDFMVGFFSlJhWUVyaVdTOWNkWlgv
+        aDI0WFpRV1ZiTEJGTTFzVGViY0RrV1UK31ctvkFy7nerrHfB8OBfKD1AoAqOfvin
+        kZ1y/weYQyBdTCMY1CNi+mEf2UXuB5AvLCC6jEQRTAiqh6QzqvvH5g==
+        -----END AGE ENCRYPTED FILE-----
+  lastmodified: "2026-01-31T15:55:05Z"
+  mac: ENC[AES256_GCM,data:1UJKtb5sCRnyTc5wxTBP7pKEUSnENcDqgjNd+RU90Lc4so1r/2MTIlEke/kaDELwXsOa6G+YAFIXDr3PaF4qutikk4McWuAMQv6UidCkqH9xJAHin5ynpSvXcFYbUfoLgcLAHWi9TwHeMWrfKq/LvCrkwvlUVAmYqiUZkH81bAE=,iv:kyySGAZ39JMttSBOtgBcy28JZ58hAMIFPsBLfFE4ors=,tag:aflFqGOPg8xmrGum1Yy8eQ==,type:str]
+  unencrypted_suffix: _unencrypted
+  version: 3.11.0

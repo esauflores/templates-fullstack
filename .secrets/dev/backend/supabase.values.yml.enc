@@ -1,0 +1,52 @@
+secret:
+  jwt:
+    anonKey: ENC[AES256_GCM,data:bwKgcBrXofTT8sBVXGDP07GfXyTRVwjq8bl59z8fPX2p1I6xrxqFpX/9IwvqD/x9V3D/cL3pbyBEfRRjTJE10ce/N3QjdIWwAUAiXrd8fYBQS7wC3GOhnZL+oCC8lo/PHJdCb56NAD4CLFocSyxoH/sRcTga6FCld3bY5Xd7Zxl+L1Y19X0KRiFWUps+jdOlspQmXNo0QdNbfXU1mYqDlOgD+/CTKFI=,iv:o3ZBrmAJvx0gBRLpt3WWjXf0Z98xRBTHvXIagHqcsTI=,tag:0k5KSTrlYCBF0acgLyeTXw==,type:str]
+    serviceKey: ENC[AES256_GCM,data:94yG0Ikm7AOeSKgzp2iCUz7ww+oDCV7zPiSLRl8BaxJ8e8zFoS+4dMmjFOF1gFPjFNRMuR9Z1EVIOLGFLAxTsl9gpKVerOBN8C3ZoBq2j+YwKRmPDh5PrTCouoo+zxh4rhWpKGHdVFi+NzUno6EBaSjxwVWr0gFK4apVsPMlOuBbj4bgEqiylzgBO0u/vzJCLeMo4NVU5nTu9JRTlyzp8EVtI6Q7Cu+GIPhdJAPfAdfuPTcRHxjVjeH+,iv:pnasmmHEJ+yAEy8e0FO8WABspKJ6srGmPdwonAqZzAA=,tag:Kf3YMjxE9oPwcv0s4zQPdw==,type:str]
+    secret: ENC[AES256_GCM,data:If/UhfZQyq9YDvDa3BfnPgV55xTFHk4oEfp7dhJIgLaL9HkrILwIaAWN05h3tF7DoAKcLzAZXM1SKgpf,iv:HU12N2Ti3a+yHCXPEEQXmJm2pBIpRYSy9wg/kt3Fp90=,tag:wRSZW3bjGJviI26ObeETQw==,type:str]
+  dashboard:
+    username: ENC[AES256_GCM,data:MRwoDAr3aVE=,iv:3NsakNhk4piJYf8QjI6I33JdbRzvw0baJdac97tQkfU=,tag:dSnm9G0gjK38oEykG2EHQw==,type:str]
+    password: ENC[AES256_GCM,data:YmibD5oXaOo=,iv:fq6hsYs1kYuHPAQ7JxP9bz8J8EOPfRsHxr8uSD3WCGA=,tag:WUi9av89Y1RKQHiYcv19sw==,type:str]
+  db:
+    password: ENC[AES256_GCM,data:NYxzUMWuG8I=,iv:L2k7cfJG26F6/DjE2ZOTqZdtcY4SZsqfwHnFLRRXjcg=,tag:sZOWrkNXeNEzK5Xjsk4rmA==,type:str]
+    database: ENC[AES256_GCM,data:rvZf9RVwNqU=,iv:x8KjmjsXL2/hmt5Ed+KiGhWbkZwsHKaulABTGnOUWpA=,tag:nu9YfuoJ8ae11U+Rf6Qu1A==,type:str]
+  analytics:
+    enabled: false
+studio:
+  environment:
+    SUPABASE_PUBLIC_URL: ENC[AES256_GCM,data:ufb8kioo3I50ZSeGwpZpVnJ/r34w,iv:tQveddKvxQoCPTJyzActxwUFhgRKSAKviSEg6GeDRgw=,tag:NAGXpTKqMYcVkIT28im9Wg==,type:str]
+auth:
+  environment:
+    API_EXTERNAL_URL: ENC[AES256_GCM,data:z8//Tn6RedysLaoy9D2IrsUWeQbI,iv:XShQrDY6hJvYZjfFJPAfL/y9pEtIaazmFHsVj+UgArA=,tag:jsY2l+u8RC4+zOY0LGZ25g==,type:str]
+    GOTRUE_SITE_URL: ENC[AES256_GCM,data:KcOTz8R+1pv4CA5kfI5WhoJG3YlS,iv:8HPKDeGPMrr1eUGGW/4iH2rPNKxBR80laSaLirIUK1U=,tag:3v0SsIpjLRA/I+Mx65sOew==,type:str]
+kong:
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: supabase.local
+        paths:
+          - path: /
+            pathType: Prefix
+db:
+  persistence:
+    enabled: true
+    size: 8Gi
+storage:
+  persistence:
+    enabled: true
+    size: 10Gi
+sops:
+  age:
+    - recipient: age1utgwpem57xjtkkp5wdrjfd7hx8hmwerdqgwm0rly8zejrcvznatqpxu4vm
+      enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQMkhXMHViR3NWa1h1OGt2
+        OFBhMmNxblI0ZnVjVHNJTCtYd2hGSHlqdlM4Ckh2NllMRjJnanBiZUMyWWp2N3Nj
+        Rml5b0hWMGFrY0hhSytNSmIvaUg4OUUKLS0tIHJTK3JUMjlzQVU4aDNhMUxRTEhn
+        MFRHMm1ERENrazdXbW01NzYzN1EyYjAKcr5tt/EfsvO6CTa2yYCSqTpeMvyX0qlw
+        MFZYmN2Pkvv6gf9kPR56XiK3pyQ9BeK4dHYqWQeGj6Bjy0aWQs+i2A==
+        -----END AGE ENCRYPTED FILE-----
+  lastmodified: "2026-01-31T15:55:05Z"
+  mac: ENC[AES256_GCM,data:jbq7OzJq4HvlBW0JAdPP5peGxlVZ5yCErRPTBX21/o8HCrTr7sJVW86Bp2Amt+wKToOB/f0SNI+c+9t8s5tTd3iClqnvUqLCEJFGMDdaMc7ALCNJuKazAofzRP2pUnW6Ubhdt2yKEsxIZkWEHD4G3ksHkrzfMGNZulguLn0U5Ag=,iv:nZr+YB6PkmMv3wm76gZ9wsPITNFEkx9/f+2varK25yQ=,tag:xURzfZ6nJRM4mz1HlNalxw==,type:str]
+  unencrypted_regex: ^(hostname|ingress|resources|replicas|persistence|enabled|image|analytics)$
+  version: 3.11.0
